@@ -1,0 +1,117 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <stdbool.h>
+#include <string.h>
+#include "protocol.h"
+
+static bool read_bytes(FILE *fp, uint8_t *out, size_t len) {
+    return fread(out, 1, len, fp) == len;
+}
+
+static bool read_u8(FILE *fp, uint8_t *out) {
+    return read_bytes(fp, out, sizeof(*out));
+}
+
+static bool read_u16_be(FILE *fp, uint16_t *out) {
+    uint8_t bytes[2];
+    if (!read_bytes(fp, bytes, sizeof(bytes))) {
+        return false;
+    }
+    *out = (uint16_t)((uint16_t)bytes[0] << 8 | (uint16_t)bytes[1]);
+    return true;
+}
+
+static bool read_u32_be(FILE *fp, uint32_t *out) {
+    uint8_t bytes[4];
+    if (!read_bytes(fp, bytes, sizeof(bytes))) {
+        return false;
+    }
+    *out = ((uint32_t)bytes[0] << 24) |
+           ((uint32_t)bytes[1] << 16) |
+           ((uint32_t)bytes[2] << 8) |
+           ((uint32_t)bytes[3]);
+    return true;
+}
+
+typedef struct {
+    uint16_t stream_id;
+    uint16_t sequence;
+    uint16_t length;
+    uint8_t time[CCSDS_TIME_SIZE];
+    uint8_t cmd_accepted_counter;
+    uint8_t cmd_rejected_counter;
+    uint8_t dest_tbl_load_counter;
+    uint8_t dest_tbl_err_counter;
+    uint8_t filter_tbl_load_counter;
+    uint8_t filter_tbl_err_counter;
+    uint8_t app_enable_state;
+    uint8_t spare8;
+    uint16_t file_write_counter;
+    uint16_t file_write_err_counter;
+    uint16_t file_update_counter;
+    uint16_t file_update_err_counter;
+    uint32_t disabled_pkt_counter;
+    uint32_t ignored_pkt_counter;
+    uint32_t filtered_pkt_counter;
+    uint32_t passed_pkt_counter;
+    uint8_t filter_tbl_filename[OS_MAX_PATH_LEN];
+} DS_HkRecord;
+
+static bool decode_record_from_stream(FILE *fp, DS_HkRecord *out_record) {
+    if (!read_u16_be(fp, &out_record->stream_id)) return false;
+    if (!read_u16_be(fp, &out_record->sequence)) return false;
+    if (!read_u16_be(fp, &out_record->length)) return false;
+    if (!read_bytes(fp, out_record->time, CCSDS_TIME_SIZE)) return false;
+    if (!read_u8(fp, &out_record->cmd_accepted_counter)) return false;
+    if (!read_u8(fp, &out_record->cmd_rejected_counter)) return false;
+    if (!read_u8(fp, &out_record->dest_tbl_load_counter)) return false;
+    if (!read_u8(fp, &out_record->dest_tbl_err_counter)) return false;
+    if (!read_u8(fp, &out_record->filter_tbl_load_counter)) return false;
+    if (!read_u8(fp, &out_record->filter_tbl_err_counter)) return false;
+    if (!read_u8(fp, &out_record->app_enable_state)) return false;
+    if (!read_u8(fp, &out_record->spare8)) return false;
+    if (!read_u16_be(fp, &out_record->file_write_counter)) return false;
+    if (!read_u16_be(fp, &out_record->file_write_err_counter)) return false;
+    if (!read_u16_be(fp, &out_record->file_update_counter)) return false;
+    if (!read_u16_be(fp, &out_record->file_update_err_counter)) return false;
+    if (!read_u32_be(fp, &out_record->disabled_pkt_counter)) return false;
+    if (!read_u32_be(fp, &out_record->ignored_pkt_counter)) return false;
+    if (!read_u32_be(fp, &out_record->filtered_pkt_counter)) return false;
+    if (!read_u32_be(fp, &out_record->passed_pkt_counter)) return false;
+    if (!read_bytes(fp, out_record->filter_tbl_filename, OS_MAX_PATH_LEN)) return false;
+    return true;
+}
+
+static void print_record_line(size_t index, const DS_HkRecord *r) {
+    uint16_t app_id = r->stream_id & 0x07FF;
+    uint8_t has_sec = (uint8_t)((r->stream_id & 0x0800) >> 11);
+    uint8_t pkt_type = (uint8_t)((r->stream_id & 0x1000) >> 12);
+    uint8_t ccsds_ver = (uint8_t)((r->stream_id & 0xE000) >> 13);
+    uint16_t seq_count = r->sequence & 0x3FFF;
+    uint8_t seg_flags = (uint8_t)((r->sequence & 0xC000) >> 14);
+    printf("app_id: \t\t%u\n", app_id);
+    printf("has_sec: \t\t%u\n", has_sec);
+}
+
+int main() {
+    FILE *in = fopen("./ds_tlm.bin", "rb");
+    if (in == NULL) {
+        perror("Error opening input file");
+        return 1;
+    }
+
+    DS_HkRecord record;
+
+    for (size_t i = 0; i < 100; ++i) {
+        if (!decode_record_from_stream(in, &record)) {
+            fclose(in);
+            printf("Error reading record from file\n");
+            return 1;
+        }
+
+        print_record_line(i, &record);
+    }
+
+    fclose(in);
+    return 0;
+}
