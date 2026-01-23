@@ -113,8 +113,35 @@ static void print_record_line(size_t index, const DS_HkRecord *r) {
     uint8_t ccsds_ver = (uint8_t)((r->stream_id & 0xE000) >> 13);
     uint16_t seq_count = r->sequence & 0x3FFF;
     uint8_t seg_flags = (uint8_t)((r->sequence & 0xC000) >> 14);
-    printf("app_id: \t\t%u\n", app_id);
-    printf("has_sec: \t\t%u\n", has_sec);
+    char buf[MAX_SIZE];
+    size_t pos = 0;
+
+    appendb(buf, &pos, "header:\n");
+    appendb(buf, &pos, "\tapp_id: \t%u\n", app_id);
+    appendb(buf, &pos, "\thas_sec: \t%u\n", has_sec);
+    appendb(buf, &pos, "\tpkt_type:\t%u\n", pkt_type);
+    appendb(buf, &pos, "\tccsds_ver:\t%u\n", ccsds_ver);
+    appendb(buf, &pos, "\tseg_flags:\t%u\n", seg_flags);
+    appendb(buf, &pos, "\tseq_count:\t%u\n", seq_count);
+    appendb(buf, &pos, "\tlength:  \t%u\n", r->length);
+    appendb(buf, &pos, "body:\n");
+    appendb(buf, &pos, "\tcmd_accepted_cnt:  \t%u\n", r->cmd_accepted_counter);
+    appendb(buf, &pos, "\tcmd_rejected_cnt:  \t%u\n", r->cmd_rejected_counter);
+    appendb(buf, &pos, "\tdest_tbl_load_cnt: \t%u\n", r->dest_tbl_load_counter);
+    appendb(buf, &pos, "\tdest_tbl_err_cnt:  \t%u\n", r->dest_tbl_err_counter);
+    appendb(buf, &pos, "\tfilter_tbl_load_cnt:\t%u\n", r->filter_tbl_load_counter);
+    appendb(buf, &pos, "\tfilter_tbl_err_cnt: \t%u\n", r->filter_tbl_err_counter);
+    appendb(buf, &pos, "\tapp_enable_state:      \t%u\n", r->app_enable_state);
+    appendb(buf, &pos, "\tspare8:          \t%u\n", r->spare8);
+    appendb(buf, &pos, "\tfile_write_cnt:    \t%u\n", r->file_write_counter);
+    appendb(buf, &pos, "\tfile_write_err_cnt:\t%u\n", r->file_write_err_counter);
+    appendb(buf, &pos, "\tfile_update_cnt:   \t%u\n", r->file_update_counter);
+    appendb(buf, &pos, "\tfile_update_err_cnt:\t%u\n", r->file_update_err_counter);
+    appendb(buf, &pos, "\tdisabled_pkt_cnt:  \t%u\n", r->disabled_pkt_counter);
+    appendb(buf, &pos, "\tignored_pkt_cnt:   \t%u\n", r->ignored_pkt_counter);
+    appendb(buf, &pos, "\tfiltered_pkt_cnt:  \t%u\n", r->filtered_pkt_counter);
+    appendb(buf, &pos, "\tpassed_pkt_cnt:    \t%u\n", r->passed_pkt_counter);
+    printf("%s", buf);
 }
 
 int main() {
