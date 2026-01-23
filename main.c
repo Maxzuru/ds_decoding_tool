@@ -141,6 +141,7 @@ static void print_record_line(size_t index, const DS_HkRecord *r) {
     appendb(buf, &pos, "\tignored_pkt_cnt:   \t%u\n", r->ignored_pkt_counter);
     appendb(buf, &pos, "\tfiltered_pkt_cnt:  \t%u\n", r->filtered_pkt_counter);
     appendb(buf, &pos, "\tpassed_pkt_cnt:    \t%u\n", r->passed_pkt_counter);
+    appendb(buf, &pos, "\tfilter_tbl_filename: \t%s\n", r->filter_tbl_filename);
     printf("%s", buf);
 }
 
