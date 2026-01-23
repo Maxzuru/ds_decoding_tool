@@ -4,9 +4,10 @@
 #include <string.h>
 #include "protocol.h"
 #include <stdarg.h>
-
+#include <time.h>
 
 #define MAX_SIZE 4096
+#define J2000_USEC 946727935816000ULL
 
 int appendb(char *buf, size_t *pos, const char* format, ...) {
     if (*pos >= MAX_SIZE) return 0;
@@ -55,6 +56,21 @@ static bool read_u32_be(FILE *fp, uint32_t *out) {
            ((uint32_t)bytes[2] << 8) |
            ((uint32_t)bytes[3]);
     return true;
+}
+
+static void convert_to_time_string(const uint8_t *buf, char *time_buf, uint32_t *usec) {
+    uint32_t seconds = ((uint32_t)buf[0] << 24) |
+                       ((uint32_t)buf[1] << 16) |
+                       ((uint32_t)buf[2] << 8) |
+                       ((uint32_t)buf[3]);
+    uint16_t subseconds = (uint16_t)((uint16_t)buf[4] << 8 | (uint16_t)buf[5]);
+    uint64_t j2000_ts_usec = (uint64_t)seconds * 1000000ULL + (uint64_t)subseconds * 1000000ULL / 65636ULL;
+    uint64_t unix_usec = J2000_USEC + j2000_ts_usec;
+    time_t sec = (time_t)(unix_usec / 1000000ULL);
+    *usec = (uint32_t)(unix_usec % 1000000ULL);
+    struct tm tm_utc;
+    gmtime_r(&sec, &tm_utc);
+    strftime(time_buf, 32, "%Y-%m-%dT%H:%M:%S", &tm_utc);
 }
 
 typedef struct {
@@ -115,6 +131,10 @@ static void print_record_line(size_t index, const DS_HkRecord *r) {
     uint8_t seg_flags = (uint8_t)((r->sequence & 0xC000) >> 14);
     char buf[MAX_SIZE];
     size_t pos = 0;
+    
+    char time_buf[32];
+    uint32_t usec;
+    convert_to_time_string(r->time, time_buf, &usec);
 
     appendb(buf, &pos, "header:\n");
     appendb(buf, &pos, "\tapp_id: \t%u\n", app_id);
@@ -125,6 +145,7 @@ static void print_record_line(size_t index, const DS_HkRecord *r) {
     appendb(buf, &pos, "\tseq_count:\t%u\n", seq_count);
     appendb(buf, &pos, "\tlength:  \t%u\n", r->length);
     appendb(buf, &pos, "body:\n");
+    appendb(buf, &pos, "\ttime:              \t%s.%06uZ\n", time_buf, usec);
     appendb(buf, &pos, "\tcmd_accepted_cnt:  \t%u\n", r->cmd_accepted_counter);
     appendb(buf, &pos, "\tcmd_rejected_cnt:  \t%u\n", r->cmd_rejected_counter);
     appendb(buf, &pos, "\tdest_tbl_load_cnt: \t%u\n", r->dest_tbl_load_counter);
