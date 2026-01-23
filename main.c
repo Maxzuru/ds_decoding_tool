@@ -3,6 +3,30 @@
 #include <stdbool.h>
 #include <string.h>
 #include "protocol.h"
+#include <stdarg.h>
+
+
+#define MAX_SIZE 4096
+
+int appendb(char *buf, size_t *pos, const char* format, ...) {
+    if (*pos >= MAX_SIZE) return 0;
+    
+    va_list args;
+    va_start(args, format);
+    int n = vsnprintf(buf + *pos, MAX_SIZE - *pos, format, args);
+    va_end(args);
+
+    if (n < 0) return -1;
+
+    if (n > MAX_SIZE - *pos) {
+        buf[MAX_SIZE - 1] = '\0';
+        return 0;
+    }
+
+    *pos += (size_t)n;
+
+    return n;
+}
 
 static bool read_bytes(FILE *fp, uint8_t *out, size_t len) {
     return fread(out, 1, len, fp) == len;
