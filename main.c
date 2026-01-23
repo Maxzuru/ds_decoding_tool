@@ -64,11 +64,17 @@ static void convert_to_time_string(const uint8_t *buf, char *time_buf, uint32_t 
                        ((uint32_t)buf[2] << 8) |
                        ((uint32_t)buf[3]);
     uint16_t subseconds = (uint16_t)((uint16_t)buf[4] << 8 | (uint16_t)buf[5]);
+    // convert to microseconds since J2000
     uint64_t j2000_ts_usec = (uint64_t)seconds * 1000000ULL + (uint64_t)subseconds * 1000000ULL / 65636ULL;
+    // J2000_USEC is J2000 epoch in Unix epoch
+    // we add the timestamp to the above, so we get
+    // microseconds since Unix epoch
     uint64_t unix_usec = J2000_USEC + j2000_ts_usec;
     time_t sec = (time_t)(unix_usec / 1000000ULL);
+    // get just the microseconds of the unix timestamp
     *usec = (uint32_t)(unix_usec % 1000000ULL);
     struct tm tm_utc;
+    // convert to utc time
     gmtime_r(&sec, &tm_utc);
     strftime(time_buf, 32, "%Y-%m-%dT%H:%M:%S", &tm_utc);
 }
