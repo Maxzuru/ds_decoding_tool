@@ -10,6 +10,7 @@
 #include "zephyr/logging/log.h"
 #include "zephyr/net/net_mgmt.h"
 #include "zephyr/net/wifi_mgmt.h"
+#include "tcp_server.h"
 
 #define MAX_SIZE 4096
 #define J2000_USEC 946727935816000ULL
@@ -218,6 +219,10 @@ int main() {
     DS_HkRecord record;
 
     k_event_wait(&net_evt, EVT_WIFI_CONNECTED, false, K_FOREVER);
+
+    LOG_INF("starting tcp server");
+
+    tcp_loop();
     // for (size_t i = 0; i < 100; ++i) {
     //     if (!decode_record_from_stream(&reader, &record)) {
     //         printf("Error reading record from file\n");
