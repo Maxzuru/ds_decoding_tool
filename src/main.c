@@ -9,6 +9,12 @@
 #define MAX_SIZE 4096
 #define J2000_USEC 946727935816000ULL
 
+typedef struct {
+    char* src;
+    size_t pos;
+    size_t size;
+} buf_reader;
+
 int appendb(char *buf, size_t *pos, const char* format, ...) {
     if (*pos >= MAX_SIZE) return 0;
     
@@ -29,15 +35,18 @@ int appendb(char *buf, size_t *pos, const char* format, ...) {
     return n;
 }
 
-static bool read_bytes(FILE *fp, uint8_t *out, size_t len) {
-    return fread(out, 1, len, fp) == len;
+static bool read_bytes(buf_reader *fp, uint8_t *out, size_t len) {
+    if (fp->pos + len > fp->size) return false;
+    memcpy(out, fp->src + fp->pos, len);
+    fp->pos += len;
+    return true;
 }
 
-static bool read_u8(FILE *fp, uint8_t *out) {
+static bool read_u8(buf_reader *fp, uint8_t *out) {
     return read_bytes(fp, out, sizeof(*out));
 }
 
-static bool read_u16_be(FILE *fp, uint16_t *out) {
+static bool read_u16_be(buf_reader *fp, uint16_t *out) {
     uint8_t bytes[2];
     if (!read_bytes(fp, bytes, sizeof(bytes))) {
         return false;
@@ -46,7 +55,7 @@ static bool read_u16_be(FILE *fp, uint16_t *out) {
     return true;
 }
 
-static bool read_u32_be(FILE *fp, uint32_t *out) {
+static bool read_u32_be(buf_reader *fp, uint32_t *out) {
     uint8_t bytes[4];
     if (!read_bytes(fp, bytes, sizeof(bytes))) {
         return false;
@@ -103,7 +112,7 @@ typedef struct {
     uint8_t filter_tbl_filename[OS_MAX_PATH_LEN];
 } DS_HkRecord;
 
-static bool decode_record_from_stream(FILE *fp, DS_HkRecord *out_record) {
+static bool decode_record_from_stream(buf_reader *fp, DS_HkRecord *out_record) {
     if (!read_u16_be(fp, &out_record->stream_id)) return false;
     if (!read_u16_be(fp, &out_record->sequence)) return false;
     if (!read_u16_be(fp, &out_record->length)) return false;
@@ -173,17 +182,14 @@ static void print_record_line(size_t index, const DS_HkRecord *r) {
 }
 
 int main() {
-    FILE *in = fopen("./ds_tlm.bin", "rb");
-    if (in == NULL) {
-        perror("Error opening input file");
-        return 1;
-    }
+    uint8_t buf[MAX_SIZE];
+    size_t pos = 0;
+    buf_reader reader =  { buf, pos, MAX_SIZE};
 
     DS_HkRecord record;
 
     for (size_t i = 0; i < 100; ++i) {
-        if (!decode_record_from_stream(in, &record)) {
-            fclose(in);
+        if (!decode_record_from_stream(&reader, &record)) {
             printf("Error reading record from file\n");
             return 1;
         }
@@ -191,6 +197,5 @@ int main() {
         print_record_line(i, &record);
     }
 
-    fclose(in);
     return 0;
 }
