@@ -7,18 +7,21 @@ LOG_MODULE_DECLARE(MAIN);
 
 static int wifi_found = 0; 
 static int channel = 0;
+struct k_event net_evt;
 
 void wifi_event_handler(struct net_mgmt_event_callback *cb, uint64_t mgmt_event, struct net_if *iface)
 {
 	switch (mgmt_event) {
 	case NET_EVENT_WIFI_CONNECT_RESULT: {
 		LOG_INF("Connected");
+		k_event_post(&net_evt, EVT_WIFI_CONNECTED);
 		break;
 	}
 	case NET_EVENT_WIFI_DISCONNECT_RESULT: {
 		LOG_INF("Disconnected");
 		break;
-	}	default:
+	}
+	default:
 		break;
 	}
 }

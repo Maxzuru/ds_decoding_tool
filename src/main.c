@@ -195,11 +195,12 @@ static void print_record_line(size_t index, const DS_HkRecord *r) {
 }
 
 int main() {
+    k_event_init(&net_evt);
     net_mgmt_init_event_callback(&cb, wifi_event_handler, NET_EVENT_WIFI_MASK);
     net_mgmt_add_event_callback(&cb);
     net_mgmt_init_event_callback(&wifi_scan_cb, wifi_scan_event_handler, NET_EVENT_WIFI_SCAN_MASK);
     net_mgmt_add_event_callback(&wifi_scan_cb);
-
+    
     sta_iface = net_if_get_wifi_sta();
     struct wifi_scan_params params = { 0 };
     params.scan_type = WIFI_SCAN_TYPE_ACTIVE;
@@ -216,7 +217,7 @@ int main() {
 
     DS_HkRecord record;
 
-    while(1) k_sleep(K_SECONDS(1));
+    k_event_wait(&net_evt, EVT_WIFI_CONNECTED, false, K_FOREVER);
     // for (size_t i = 0; i < 100; ++i) {
     //     if (!decode_record_from_stream(&reader, &record)) {
     //         printf("Error reading record from file\n");
