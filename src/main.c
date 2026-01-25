@@ -1,14 +1,14 @@
-#include <stdint.h>
-#include <stdbool.h>
+#include "protocol.h"
+#include "tcp_server.h"
+#include "wifi_helper.h"
 #include <stdarg.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/net/net_mgmt.h>
 #include <zephyr/net/wifi_mgmt.h>
-#include <zephyr/drivers/gpio.h>
-#include "tcp_server.h"
-#include "wifi_helper.h"
-#include "protocol.h"
 
 #define LED0_NODE DT_ALIAS(led0)
 
@@ -21,21 +21,22 @@ static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
 
 int main() {
     if (!gpio_is_ready_dt(&led)) {
-		    return 0;
-	  }
-	  int ret = gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE);
-	  if (ret < 0) {
-		    return 0;
-	  }
-	  gpio_pin_set_dt(&led, 0);
+        return 0;
+    }
+    int ret = gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE);
+    if (ret < 0) {
+        return 0;
+    }
+    gpio_pin_set_dt(&led, 0);
     k_event_init(&net_evt);
     net_mgmt_init_event_callback(&cb, wifi_event_handler, NET_EVENT_WIFI_MASK);
     net_mgmt_add_event_callback(&cb);
-    net_mgmt_init_event_callback(&wifi_scan_cb, wifi_scan_event_handler, NET_EVENT_WIFI_SCAN_MASK);
+    net_mgmt_init_event_callback(&wifi_scan_cb, wifi_scan_event_handler,
+                                 NET_EVENT_WIFI_SCAN_MASK);
     net_mgmt_add_event_callback(&wifi_scan_cb);
-    
+
     sta_iface = net_if_get_wifi_sta();
-    struct wifi_scan_params params = { 0 };
+    struct wifi_scan_params params = {0};
     params.scan_type = WIFI_SCAN_TYPE_ACTIVE;
     params.bands = BIT(WIFI_FREQ_BAND_2_4_GHZ);
     if (net_mgmt(NET_REQUEST_WIFI_SCAN, sta_iface, &params, sizeof(params))) {

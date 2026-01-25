@@ -1,10 +1,10 @@
 #ifndef DECODER_H
 #define DECODER_H
 
+#include "protocol.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include "protocol.h"
 
 typedef struct {
     uint16_t stream_id;
@@ -31,12 +31,12 @@ typedef struct {
 } DS_HkRecord;
 
 typedef struct {
-    char* src;
+    char *src;
     size_t pos;
     size_t size;
 } buf_reader;
 
-size_t print_record_line(char* buf, size_t index, const DS_HkRecord *r);
+size_t print_record_line(char *buf, size_t index, const DS_HkRecord *r);
 bool decode_record_from_stream(buf_reader *fp, DS_HkRecord *out_record);
 
 #endif
