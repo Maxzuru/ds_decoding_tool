@@ -1,6 +1,6 @@
 # Telemetry decoding over WiFi
 
-This program decodes [[https://cfs.gsfc.nasa.gov/][cFS]] telemetry data over WiFi using Zephyr. After starting the board will connect to the specified WiFi after scanning, signal readiness with the LED and open a TCP server. After receiving the binary file, it will be decoded on the board and sent back as a string.
+This program decodes [cFS](https://cfs.gsfc.nasa.gov/) telemetry data over WiFi using Zephyr. After starting the board will connect to the specified WiFi after scanning, signal readiness with the LED and open a TCP server. After receiving the binary file, it will be decoded on the board and sent back as a string.
 
 ## Requirements
 
