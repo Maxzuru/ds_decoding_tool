@@ -103,30 +103,28 @@ int tcp_loop(void)
 			  sizeof(addr_str));
 		LOG_INF("Connection #%d from %s", counter++, addr_str);
 
-		while (1) {
-			uint32_t binary_len = 0;
-			uint8_t* binary = read_binary(client, &binary_len);
-			if (!binary) {
-				break;
-			}
-
-			size_t pos = 0;
-			buf_reader reader = { binary, pos, binary_len };
-			DS_HkRecord record;
-
-    	for (size_t i = 0; i < 1; ++i) {
-        if (!decode_record_from_stream(&reader, &record)) {
-            printf("Error reading record from file\n");
-            return 1;
-        }
-
-        print_record_line(i, &record);
-    	}
-
-
-			free(binary);
+		uint32_t binary_len = 0;
+		uint8_t* binary = read_binary(client, &binary_len);
+		if (!binary) {
 			break;
 		}
+
+		size_t pos = 0;
+		buf_reader reader = { binary, pos, binary_len };
+		DS_HkRecord record;
+
+    for (size_t i = 0; i < 1; ++i) {
+      if (!decode_record_from_stream(&reader, &record)) {
+          LOG_ERR("Error reading record from binary");
+          free(binary);
+          break;
+      }
+
+      print_record_line(i, &record);
+    }
+
+		free(binary);
+		
 		close(client);
 	}
 }
