@@ -39,9 +39,7 @@ static bool read_bytes(buf_reader *fp, uint8_t *out, size_t len) {
     return true;
 }
 
-static bool read_u8(buf_reader *fp, uint8_t *out) {
-    return read_bytes(fp, out, sizeof(*out));
-}
+static bool read_u8(buf_reader *fp, uint8_t *out) { return read_bytes(fp, out, sizeof(*out)); }
 
 static bool read_u16_be(buf_reader *fp, uint16_t *out) {
     uint8_t bytes[2];
@@ -57,19 +55,16 @@ static bool read_u32_be(buf_reader *fp, uint32_t *out) {
     if (!read_bytes(fp, bytes, sizeof(bytes))) {
         return false;
     }
-    *out = ((uint32_t)bytes[0] << 24) | ((uint32_t)bytes[1] << 16) |
-           ((uint32_t)bytes[2] << 8) | ((uint32_t)bytes[3]);
+    *out = ((uint32_t)bytes[0] << 24) | ((uint32_t)bytes[1] << 16) | ((uint32_t)bytes[2] << 8) | ((uint32_t)bytes[3]);
     return true;
 }
 
-static void convert_to_time_string(const uint8_t *buf, char *time_buf,
-                                   uint32_t *usec) {
-    uint32_t seconds = ((uint32_t)buf[0] << 24) | ((uint32_t)buf[1] << 16) |
-                       ((uint32_t)buf[2] << 8) | ((uint32_t)buf[3]);
+static void convert_to_time_string(const uint8_t *buf, char *time_buf, uint32_t *usec) {
+    uint32_t seconds =
+        ((uint32_t)buf[0] << 24) | ((uint32_t)buf[1] << 16) | ((uint32_t)buf[2] << 8) | ((uint32_t)buf[3]);
     uint16_t subseconds = (uint16_t)((uint16_t)buf[4] << 8 | (uint16_t)buf[5]);
     // convert to microseconds since J2000
-    uint64_t j2000_ts_usec = (uint64_t)seconds * 1000000ULL +
-                             (uint64_t)subseconds * 1000000ULL / 65636ULL;
+    uint64_t j2000_ts_usec = (uint64_t)seconds * 1000000ULL + (uint64_t)subseconds * 1000000ULL / 65636ULL;
     // J2000_USEC is J2000 epoch in Unix epoch
     // we add the timestamp to the above, so we get
     // microseconds since Unix epoch

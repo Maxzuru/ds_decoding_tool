@@ -31,8 +31,7 @@ int main() {
     k_event_init(&net_evt);
     net_mgmt_init_event_callback(&cb, wifi_event_handler, NET_EVENT_WIFI_MASK);
     net_mgmt_add_event_callback(&cb);
-    net_mgmt_init_event_callback(&wifi_scan_cb, wifi_scan_event_handler,
-                                 NET_EVENT_WIFI_SCAN_MASK);
+    net_mgmt_init_event_callback(&wifi_scan_cb, wifi_scan_event_handler, NET_EVENT_WIFI_SCAN_MASK);
     net_mgmt_add_event_callback(&wifi_scan_cb);
 
     sta_iface = net_if_get_wifi_sta();

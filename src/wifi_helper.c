@@ -9,8 +9,7 @@ static int wifi_found = 0;
 static int channel = 0;
 struct k_event net_evt;
 
-void wifi_event_handler(struct net_mgmt_event_callback *cb, uint64_t mgmt_event,
-                        struct net_if *iface) {
+void wifi_event_handler(struct net_mgmt_event_callback *cb, uint64_t mgmt_event, struct net_if *iface) {
     switch (mgmt_event) {
     case NET_EVENT_WIFI_CONNECT_RESULT: {
         LOG_INF("Connected");
@@ -26,15 +25,13 @@ void wifi_event_handler(struct net_mgmt_event_callback *cb, uint64_t mgmt_event,
     }
 }
 
-void wifi_scan_event_handler(struct net_mgmt_event_callback *cb,
-                             uint64_t mgmt_event, struct net_if *iface) {
+void wifi_scan_event_handler(struct net_mgmt_event_callback *cb, uint64_t mgmt_event, struct net_if *iface) {
     switch (mgmt_event) {
     case NET_EVENT_WIFI_SCAN_RESULT: {
         const struct wifi_scan_result *r = cb->info;
 
         LOG_INF("AP: %s ch %d rssi %d", r->ssid, r->channel, r->rssi);
-        if (strncmp(r->ssid, CONFIG_WIFI_SSID, sizeof(CONFIG_WIFI_SSID) - 1) ==
-            0) {
+        if (strncmp(r->ssid, CONFIG_WIFI_SSID, sizeof(CONFIG_WIFI_SSID) - 1) == 0) {
             wifi_found = 1;
             channel = r->channel;
         }
@@ -69,8 +66,7 @@ int connect_to_wifi(struct net_if *sta_iface) {
 
     LOG_INF("Connecting to SSID: %s", sta_config.ssid);
 
-    int ret = net_mgmt(NET_REQUEST_WIFI_CONNECT, sta_iface, &sta_config,
-                       sizeof(struct wifi_connect_req_params));
+    int ret = net_mgmt(NET_REQUEST_WIFI_CONNECT, sta_iface, &sta_config, sizeof(struct wifi_connect_req_params));
     if (ret) {
         LOG_ERR("Unable to Connect to (%d)", ret);
     }

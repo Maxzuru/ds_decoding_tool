@@ -55,8 +55,7 @@ static ssize_t send_all(int sock, const uint8_t *buf, size_t len) {
 
 static uint8_t *read_binary(int sock, uint32_t *binary_len) {
     uint32_t package_len = 0;
-    if (recv_all(sock, (uint8_t *)&package_len, sizeof(uint32_t)) !=
-        sizeof(uint32_t)) {
+    if (recv_all(sock, (uint8_t *)&package_len, sizeof(uint32_t)) != sizeof(uint32_t)) {
         LOG_ERR("coudn't read length of binary");
         return NULL;
     }
@@ -114,8 +113,7 @@ int tcp_loop(void) {
         struct sockaddr_in client_addr;
         socklen_t client_addr_len = sizeof(client_addr);
         char addr_str[32];
-        int client =
-            accept(serv, (struct sockaddr *)&client_addr, &client_addr_len);
+        int client = accept(serv, (struct sockaddr *)&client_addr, &client_addr_len);
 
         if (client < 0) {
             LOG_ERR("error: accept: %d", errno);
@@ -149,8 +147,7 @@ int tcp_loop(void) {
             uint32_t net_len = htonl(total_size - 4);
             memcpy(buf, &net_len, sizeof(net_len));
 
-            if (send_all(client, (const uint8_t *)buf, total_size) !=
-                (ssize_t)total_size) {
+            if (send_all(client, (const uint8_t *)buf, total_size) != (ssize_t)total_size) {
                 LOG_ERR("send_all failed");
                 free(binary);
                 break;
