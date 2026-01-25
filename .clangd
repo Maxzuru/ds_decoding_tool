@@ -1,0 +1,6 @@
+CompileFlags:
+  CompilationDatabase: build/ds_decoding_tool
+  Remove:
+    - -fstrict-volatile-bitfields
+    - -fno-reorder-functions
+    - -fno-printf-return-value
