@@ -109,15 +109,14 @@ bool decode_record_from_stream(buf_reader *fp, DS_HkRecord *out_record) {
     return true;
 }
 
-void print_record_line(size_t index, const DS_HkRecord *r) {
+size_t print_record_line(char *buf, size_t index, const DS_HkRecord *r) {
     uint16_t app_id = r->stream_id & 0x07FF;
     uint8_t has_sec = (uint8_t)((r->stream_id & 0x0800) >> 11);
     uint8_t pkt_type = (uint8_t)((r->stream_id & 0x1000) >> 12);
     uint8_t ccsds_ver = (uint8_t)((r->stream_id & 0xE000) >> 13);
     uint16_t seq_count = r->sequence & 0x3FFF;
     uint8_t seg_flags = (uint8_t)((r->sequence & 0xC000) >> 14);
-    char buf[MAX_SIZE];
-    size_t pos = 0;
+    size_t pos = 4; // 4 bytes are for length
     
     char time_buf[32];
     uint32_t usec;
@@ -150,5 +149,5 @@ void print_record_line(size_t index, const DS_HkRecord *r) {
     appendb(buf, &pos, "\tfiltered_pkt_cnt:  \t%u\n", r->filtered_pkt_counter);
     appendb(buf, &pos, "\tpassed_pkt_cnt:    \t%u\n", r->passed_pkt_counter);
     appendb(buf, &pos, "\tfilter_tbl_filename: \t%s\n", r->filter_tbl_filename);
-    printf("%s", buf);
+    return pos;
 }

@@ -36,7 +36,7 @@ typedef struct {
     size_t size;
 } buf_reader;
 
-void print_record_line(size_t index, const DS_HkRecord *r);
+size_t print_record_line(char* buf, size_t index, const DS_HkRecord *r);
 bool decode_record_from_stream(buf_reader *fp, DS_HkRecord *out_record);
 
 #endif

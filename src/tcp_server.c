@@ -13,6 +13,7 @@
 #include "tcp_server.h"
 #include <unistd.h>
 #include "decoder.h"
+#include <string.h>
 
 #define BIND_PORT 4242
 
@@ -22,6 +23,19 @@ static ssize_t recv_all(int sock, uint8_t *buf, size_t len) {
     size_t total = 0;
     while (total < len) {
         ssize_t n = recv(sock, buf + total, len - total, 0);
+        if (n > 0) { total += (size_t)n; continue; }
+        if (n == 0) return 0; // early close
+        if (errno == EINTR) continue; // syscall interrupted
+        return -1;
+    }
+    return (ssize_t)total;
+}
+
+
+static ssize_t send_all(int sock, const uint8_t *buf, size_t len) {
+    size_t total = 0;
+    while (total < len) {
+        ssize_t n = send(sock, buf + total, len - total, 0);
         if (n > 0) { total += (size_t)n; continue; }
         if (n == 0) return 0; // early close
         if (errno == EINTR) continue; // syscall interrupted
@@ -106,23 +120,36 @@ int tcp_loop(void)
 		uint32_t binary_len = 0;
 		uint8_t* binary = read_binary(client, &binary_len);
 		if (!binary) {
-			break;
+			continue;
 		}
 
 		size_t pos = 0;
 		buf_reader reader = { binary, pos, binary_len };
 		DS_HkRecord record;
+		uint32_t num_packages = 0;
 
-    for (size_t i = 0; i < 1; ++i) {
+    for (size_t i = 0; i < 100; ++i) {
       if (!decode_record_from_stream(&reader, &record)) {
           LOG_ERR("Error reading record from binary");
           free(binary);
           break;
       }
+      
+    	char buf[4096];
+      size_t total_size = print_record_line(buf, i, &record);
+      // buffer_length: 4 bytes, buffer: rest
+      uint32_t net_len = htonl(total_size - 4);
+      memcpy(buf, &net_len, sizeof(net_len));
 
-      print_record_line(i, &record);
+      if (send_all(client, (const uint8_t *)buf, total_size) != (ssize_t)total_size) {
+          LOG_ERR("send_all failed");
+          free(binary);
+          break;
+      }
+      num_packages++;
     }
 
+    LOG_INF("Decoded %d packages", num_packages);
 		free(binary);
 		
 		close(client);
