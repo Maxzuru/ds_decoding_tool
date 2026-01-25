@@ -138,35 +138,31 @@ size_t print_record_line(char *buf, size_t index, const DS_HkRecord *r) {
     convert_to_time_string(r->time, time_buf, &usec);
 
     appendb(buf, &pos, "header:\n");
-    appendb(buf, &pos, "\tapp_id: \t%u\n", app_id);
-    appendb(buf, &pos, "\thas_sec: \t%u\n", has_sec);
-    appendb(buf, &pos, "\tpkt_type:\t%u\n", pkt_type);
-    appendb(buf, &pos, "\tccsds_ver:\t%u\n", ccsds_ver);
-    appendb(buf, &pos, "\tseg_flags:\t%u\n", seg_flags);
-    appendb(buf, &pos, "\tseq_count:\t%u\n", seq_count);
-    appendb(buf, &pos, "\tlength:  \t%u\n", r->length);
+    appendb(buf, &pos, "  %-22s %u\n", "app_id:", app_id);
+    appendb(buf, &pos, "  %-22s %u\n", "has_sec:", has_sec);
+    appendb(buf, &pos, "  %-22s %u\n", "pkt_type:", pkt_type);
+    appendb(buf, &pos, "  %-22s %u\n", "ccsds_ver:", ccsds_ver);
+    appendb(buf, &pos, "  %-22s %u\n", "seg_flags:", seg_flags);
+    appendb(buf, &pos, "  %-22s %u\n", "seq_count:", seq_count);
+    appendb(buf, &pos, "  %-22s %u\n", "length:", r->length);
     appendb(buf, &pos, "body:\n");
-    appendb(buf, &pos, "\ttime:              \t%s.%06uZ\n", time_buf, usec);
-    appendb(buf, &pos, "\tcmd_accepted_cnt:  \t%u\n", r->cmd_accepted_counter);
-    appendb(buf, &pos, "\tcmd_rejected_cnt:  \t%u\n", r->cmd_rejected_counter);
-    appendb(buf, &pos, "\tdest_tbl_load_cnt: \t%u\n", r->dest_tbl_load_counter);
-    appendb(buf, &pos, "\tdest_tbl_err_cnt:  \t%u\n", r->dest_tbl_err_counter);
-    appendb(buf, &pos, "\tfilter_tbl_load_cnt:\t%u\n",
-            r->filter_tbl_load_counter);
-    appendb(buf, &pos, "\tfilter_tbl_err_cnt: \t%u\n",
-            r->filter_tbl_err_counter);
-    appendb(buf, &pos, "\tapp_enable_state:      \t%u\n", r->app_enable_state);
-    appendb(buf, &pos, "\tspare8:          \t%u\n", r->spare8);
-    appendb(buf, &pos, "\tfile_write_cnt:    \t%u\n", r->file_write_counter);
-    appendb(buf, &pos, "\tfile_write_err_cnt:\t%u\n",
-            r->file_write_err_counter);
-    appendb(buf, &pos, "\tfile_update_cnt:   \t%u\n", r->file_update_counter);
-    appendb(buf, &pos, "\tfile_update_err_cnt:\t%u\n",
-            r->file_update_err_counter);
-    appendb(buf, &pos, "\tdisabled_pkt_cnt:  \t%u\n", r->disabled_pkt_counter);
-    appendb(buf, &pos, "\tignored_pkt_cnt:   \t%u\n", r->ignored_pkt_counter);
-    appendb(buf, &pos, "\tfiltered_pkt_cnt:  \t%u\n", r->filtered_pkt_counter);
-    appendb(buf, &pos, "\tpassed_pkt_cnt:    \t%u\n", r->passed_pkt_counter);
-    appendb(buf, &pos, "\tfilter_tbl_filename: \t%s\n", r->filter_tbl_filename);
+    appendb(buf, &pos, "  %-22s %s.%06uZ\n", "time:", time_buf, usec);
+    appendb(buf, &pos, "  %-22s %u\n", "cmd_accepted_cnt:", r->cmd_accepted_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "cmd_rejected_cnt:", r->cmd_rejected_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "dest_tbl_load_cnt:", r->dest_tbl_load_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "dest_tbl_err_cnt:", r->dest_tbl_err_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "filter_tbl_load_cnt:", r->filter_tbl_load_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "filter_tbl_err_cnt:", r->filter_tbl_err_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "app_enable_state:", r->app_enable_state);
+    appendb(buf, &pos, "  %-22s %u\n", "spare8:", r->spare8);
+    appendb(buf, &pos, "  %-22s %u\n", "file_write_cnt:", r->file_write_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "file_write_err_cnt:", r->file_write_err_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "file_update_cnt:", r->file_update_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "file_update_err_cnt:", r->file_update_err_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "disabled_pkt_cnt:", r->disabled_pkt_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "ignored_pkt_cnt:", r->ignored_pkt_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "filtered_pkt_cnt:", r->filtered_pkt_counter);
+    appendb(buf, &pos, "  %-22s %u\n", "passed_pkt_cnt:", r->passed_pkt_counter);
+    appendb(buf, &pos, "  %-22s %s\n", "filter_tbl_filename:", r->filter_tbl_filename);
     return pos;
 }

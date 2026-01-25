@@ -35,32 +35,32 @@ Adapt the following instructions to your board:
 ### Client
 ```
 header:
-	app_id: 	  427
-	has_sec: 	  1
-	pkt_type:	  0
-	ccsds_ver:	0
-	seg_flags:	3
-	seq_count:	1
-	length:  	  69
+  app_id:                427
+  has_sec:               1
+  pkt_type:              0
+  ccsds_ver:             0
+  seg_flags:             3
+  seq_count:             1
+  length:                69
 body:
-	time:              	  2023-12-07T09:11:57.396108Z
-	cmd_accepted_cnt:  	  1
-	cmd_rejected_cnt:  	  100
-	dest_tbl_load_cnt: 	  200
-	dest_tbl_err_cnt:  	  255
-	filter_tbl_load_cnt:	150
-	filter_tbl_err_cnt: 	239
-	app_enable_state:     1
-	spare8:          	    0
-	file_write_cnt:    	  741
-	file_write_err_cnt:	  61439
-	file_update_cnt:   	  57095
-	file_update_err_cnt:	52991
-	disabled_pkt_cnt:  	  31
-	ignored_pkt_cnt:   	  4026531839
-	filtered_pkt_cnt:  	  3758096383
-	passed_pkt_cnt:    	  3489661624
-	filter_tbl_filename: 	C:\ds.tbl
+  time:                  2023-12-07T09:11:57.396108Z
+  cmd_accepted_cnt:      1
+  cmd_rejected_cnt:      100
+  dest_tbl_load_cnt:     200
+  dest_tbl_err_cnt:      255
+  filter_tbl_load_cnt:   150
+  filter_tbl_err_cnt:    239
+  app_enable_state:      1
+  spare8:                0
+  file_write_cnt:        741
+  file_write_err_cnt:    61439
+  file_update_cnt:       57095
+  file_update_err_cnt:   52991
+  disabled_pkt_cnt:      31
+  ignored_pkt_cnt:       4026531839
+  filtered_pkt_cnt:      3758096383
+  passed_pkt_cnt:        3489661624
+  filter_tbl_filename:   C:\ds.tbl
 ```
 
 ### Server
